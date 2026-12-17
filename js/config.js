@@ -18,6 +18,7 @@ export const SHOP_CONFIG = {
 
 // Supabase configuration — leave empty until you are ready to connect your Supabase project.
 // Only use your public Project URL and public anon key here. Never put a private/admin key in frontend code.
-export const SUPABASE_URL = "https://zbhrqagetvcxkwnfrgtj.supabase.co";
-export const SUPABASE_ANON_KEY = "sb_publishable_KjuX2_t-jInHcp3n9zdooA_c8cQsxsw";
+export const SUPABASE_URL = "https://ugkgqdxcjcazsyvnbhrp.supabase.co";
+export const SUPABASE_ANON_KEY = "sb_publishable_Kyjyr3rpEaxgEKMO7lSVBQ_ncOCt-Y3";
 export const STORAGE_BUCKET = "product-images";
+
