@@ -1,0 +1,315 @@
+/* ==========================================================================
+   Home
+   ========================================================================== */
+
+/* Hero */
+.hero-section {
+  padding: 32px 0 40px;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  align-items: center;
+}
+
+.hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.hero-subtext {
+  font-size: 17px;
+  color: var(--gray);
+  max-width: 420px;
+}
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.hero-photo-wrap {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background-color: var(--sand);
+  aspect-ratio: 4 / 3;
+}
+
+.hero-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Trust strip */
+.trust-strip {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0;
+}
+
+.trust-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.trust-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: center;
+  font-weight: 500;
+  color: var(--ink);
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.trust-link:hover {
+  color: var(--clay);
+}
+
+.trust-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--clay);
+  flex-shrink: 0;
+}
+
+/* Sale banner */
+.sale-banner {
+  background-color: var(--ink-deep);
+  color: #F7F3EE;
+  border-radius: var(--radius-lg);
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.sale-banner .pill-tag {
+  background-color: rgba(247, 243, 238, 0.12);
+  color: #E8C4B5;
+}
+
+.sale-banner h2 {
+  font-size: clamp(30px, 7vw, 42px);
+  color: #F7F3EE;
+  margin-top: 14px;
+}
+
+.sale-banner p {
+  font-size: 16px;
+  color: #BFB2A6;
+  margin-top: 8px;
+}
+
+.sale-banner .btn-dark {
+  background-color: #F7F3EE;
+  color: var(--ink-deep);
+}
+
+.sale-banner .btn-dark:hover {
+  background-color: #FFFFFF;
+}
+
+/* Categories */
+.category-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.category-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.category-item:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.category-circle {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background-color: var(--sand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.category-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+/* Brands */
+.brand-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+.brand-pill {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: center;
+  padding: 26px 12px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.brand-pill:hover {
+  color: var(--clay);
+  background-color: var(--paper);
+}
+
+/* Visit the shop */
+.visit-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.map-frame {
+  display: block;
+  width: 100%;
+  height: 240px;
+  border: 0;
+  background-color: var(--sand);
+}
+
+.visit-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
+  padding: 28px 24px;
+}
+
+.visit-address {
+  font-family: var(--font-head);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.visit-info .small-text {
+  font-size: 15px;
+}
+
+/* Tablet and up */
+@media (min-width: 768px) {
+  .hero-section {
+    padding: 56px 0 64px;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1.05fr 1fr;
+    gap: 64px;
+  }
+
+  .hero-subtext {
+    font-size: 18px;
+  }
+
+  .hero-photo-wrap {
+    aspect-ratio: 5 / 4;
+  }
+
+  .trust-strip {
+    padding: 0;
+  }
+
+  .trust-grid {
+    gap: 0;
+  }
+
+  .trust-item {
+    flex-direction: row;
+    justify-content: center;
+    gap: 12px;
+    font-size: 15px;
+    padding: 24px 16px;
+  }
+
+  .trust-item + .trust-item {
+    border-left: 1px solid var(--line);
+  }
+
+  .sale-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 48px 56px;
+  }
+
+  .category-list {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+  }
+
+  .brand-strip {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+
+  .brand-pill {
+    font-size: 22px;
+  }
+
+  .visit-grid {
+    grid-template-columns: 1.3fr 1fr;
+    min-height: 360px;
+  }
+
+  .map-frame {
+    height: 100%;
+    min-height: 320px;
+  }
+
+  .visit-info {
+    padding: 40px 44px;
+  }
+
+  .visit-address {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 379px) {
+  .hero-buttons .btn {
+    width: 100%;
+  }
+}
