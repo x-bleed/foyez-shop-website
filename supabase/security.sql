@@ -29,30 +29,30 @@ create policy "public read categories" on public.categories for select to anon, 
 
 -- Only the admin can change products
 create policy "admin insert products" on public.products for insert to authenticated
-  with check (auth.uid() = 'ADMIN_UID'::uuid);
+  with check (auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid);
 create policy "admin update products" on public.products for update to authenticated
-  using (auth.uid() = 'ADMIN_UID'::uuid) with check (auth.uid() = 'ADMIN_UID'::uuid);
+  using (auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid) with check (auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid);
 create policy "admin delete products" on public.products for delete to authenticated
-  using (auth.uid() = 'ADMIN_UID'::uuid);
+  using (auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid);
 
 -- Only the admin can change categories
 create policy "admin insert categories" on public.categories for insert to authenticated
-  with check (auth.uid() = 'ADMIN_UID'::uuid);
+  with check (auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid);
 create policy "admin update categories" on public.categories for update to authenticated
-  using (auth.uid() = 'ADMIN_UID'::uuid) with check (auth.uid() = 'ADMIN_UID'::uuid);
+  using (auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid) with check (auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid);
 create policy "admin delete categories" on public.categories for delete to authenticated
-  using (auth.uid() = 'ADMIN_UID'::uuid);
+  using (auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid);
 
 -- Image storage (bucket: product-images). Review any old storage policies for this
 -- bucket in Storage > Policies and delete them so only these remain.
 create policy "public read product images" on storage.objects for select to public
   using (bucket_id = 'product-images');
 create policy "admin upload product images" on storage.objects for insert to authenticated
-  with check (bucket_id = 'product-images' and auth.uid() = 'ADMIN_UID'::uuid);
+  with check (bucket_id = 'product-images' and auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid);
 create policy "admin update product images" on storage.objects for update to authenticated
-  using (bucket_id = 'product-images' and auth.uid() = 'ADMIN_UID'::uuid);
+  using (bucket_id = 'product-images' and auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid);
 create policy "admin delete product images" on storage.objects for delete to authenticated
-  using (bucket_id = 'product-images' and auth.uid() = 'ADMIN_UID'::uuid);
+  using (bucket_id = 'product-images' and auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid);
 
 -- Server-side upload limits (the admin form also limits photos to 2 MB)
 update storage.buckets
