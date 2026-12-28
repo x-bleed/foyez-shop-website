@@ -32,3 +32,15 @@ bucket.
 The frontend retries queued image cleanup when an authenticated admin opens the
 dashboard. If the migration has not been applied, the dashboard displays a
 warning and automatic cleanup retry is unavailable.
+
+
+## Stage 1.3.3 — Storage deletion permission fix
+
+Supabase Storage `remove()` requires both `SELECT` and `DELETE` permissions on
+`storage.objects`. The public bucket must not receive a broad anonymous SELECT
+policy, because that would allow bucket listing. The migration
+`20261228_admin_select_for_storage_remove.sql` grants SELECT only to the
+configured shop admin for the `product-images` bucket. Apply it once before
+testing image replacement/deletion. Confirm the UUID in the migration matches
+the shop owner's Supabase Auth user. Public image URLs remain accessible
+because the bucket is public; this policy does not grant anonymous listing.

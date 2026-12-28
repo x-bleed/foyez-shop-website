@@ -56,6 +56,12 @@ create policy "admin upload product images" on storage.objects for insert to aut
 create policy "admin update product images" on storage.objects for update to authenticated
   using (bucket_id = 'product-images' and auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid)
   with check (bucket_id = 'product-images' and auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid);
+-- Supabase Storage remove() requires BOTH SELECT and DELETE permissions.
+-- This SELECT policy is restricted to the shop admin; it does not allow
+-- anonymous visitors to list the public bucket.
+create policy "admin inspect product images" on storage.objects for select to authenticated
+  using (bucket_id = 'product-images' and auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid);
+
 create policy "admin delete product images" on storage.objects for delete to authenticated
   using (bucket_id = 'product-images' and auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid);
 

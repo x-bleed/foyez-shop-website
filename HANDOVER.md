@@ -41,3 +41,13 @@ policy.
 If cleanup is pending, inspect the `storage_cleanup_queue` table and the
 dashboard's visible cleanup notice. Do not manually delete queue rows unless
 the corresponding Storage object has been confirmed absent.
+
+
+## Stage 1.3.3 — Storage remove permission
+
+The shop admin needs both SELECT and DELETE policies on `storage.objects` for
+Supabase Storage `remove()` calls. The SELECT policy must be restricted to the
+shop admin and `product-images` bucket; do not restore a broad public SELECT
+policy. Apply `supabase/migrations/20261228_admin_select_for_storage_remove.sql`
+after verifying its admin UUID. Public object URLs continue to work with the
+public bucket setting.
