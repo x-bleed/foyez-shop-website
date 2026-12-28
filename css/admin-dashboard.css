@@ -414,3 +414,32 @@
   }
 }
 }
+
+
+/* Visible feedback for product, stock, and Storage cleanup operations */
+.admin-operation-notice {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.admin-operation-notice[data-type="success"] {
+  border-color: #9bc9a7;
+  background: #f0f8f1;
+}
+
+.admin-operation-notice[data-type="warning"] {
+  border-color: #e2c27c;
+  background: #fff9e9;
+}
+
+.admin-operation-notice[data-type="error"] {
+  border-color: #d99a9a;
+  background: #fff1f1;
+}

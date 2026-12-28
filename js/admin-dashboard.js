@@ -10,7 +10,9 @@ import {
   createProduct,
   updateProduct,
   deleteProduct,
-  uploadProductImages
+  uploadProductImages,
+  cleanupProductImages,
+  retryStorageCleanupQueue
 } from "../js/supabase.js";
 import {
   filterProducts,
@@ -58,7 +60,24 @@ const confirmDeleteCatBtn = document.getElementById("confirm-delete-cat-btn");
 let existingImageUrls = [];
 let pendingImageFiles = [];
 
+const adminNotice = document.getElementById("admin-operation-notice");
 const adminEmailEl = document.getElementById("admin-email");
+
+function showAdminNotice(message, type = "warning") {
+  if (!adminNotice) {
+    console.warn(message);
+    return;
+  }
+  adminNotice.textContent = message;
+  adminNotice.dataset.type = type;
+  adminNotice.hidden = false;
+}
+
+function clearAdminNotice() {
+  if (!adminNotice) return;
+  adminNotice.hidden = true;
+  adminNotice.textContent = "";
+}
 const logoutBtn = document.getElementById("logout-btn");
 const searchInput = document.getElementById("admin-search");
 const categoryFilter = document.getElementById("admin-category-filter");
@@ -108,6 +127,22 @@ async function initDashboard() {
     updateStats();
     renderTable();
     renderCategoriesTable();
+
+    try {
+      const cleanupResult = await retryStorageCleanupQueue();
+      if (cleanupResult.remaining > 0) {
+        showAdminNotice(
+          `Image cleanup: ${cleanupResult.deleted} file(s) removed; ${cleanupResult.remaining} file(s) remain queued for retry.`,
+          "warning"
+        );
+      }
+    } catch (cleanupErr) {
+      console.warn("Storage cleanup queue is unavailable:", cleanupErr);
+      showAdminNotice(
+        "Image cleanup retry is not configured yet. Apply the storage cleanup queue migration before deploying this version.",
+        "warning"
+      );
+    }
   } catch (err) {
     console.error("Failed to load dashboard data:", err);
   }
@@ -211,8 +246,9 @@ function renderTable() {
         const updated = await updateProduct(product.id, { in_stock: nextVal });
         product.in_stock = updated.in_stock;
         updateStats();
-      } catch {
+      } catch (err) {
         e.target.checked = !nextVal;
+        showAdminNotice(`Could not update stock status: ${err.message || "Unknown error"}`, "error");
       }
     });
 
@@ -221,8 +257,9 @@ function renderTable() {
       try {
         const updated = await updateProduct(product.id, { featured: nextVal });
         product.featured = updated.featured;
-      } catch {
+      } catch (err) {
         e.target.checked = !nextVal;
+        showAdminNotice(`Could not update featured status: ${err.message || "Unknown error"}`, "error");
       }
     });
 
@@ -356,8 +393,13 @@ productForm.addEventListener("submit", async (e) => {
   saveProductBtn.disabled = true;
   saveProductBtn.textContent = "Saving...";
 
+  let uploadedUrls = [];
+  let databaseWriteSucceeded = false;
+  const previousImageUrls = editingProduct && Array.isArray(editingProduct.image_urls)
+    ? [...editingProduct.image_urls]
+    : [];
+
   try {
-    let uploadedUrls = [];
     if (pendingImageFiles.length > 0) {
       uploadedUrls = await uploadProductImages(pendingImageFiles);
     }
@@ -376,10 +418,31 @@ productForm.addEventListener("submit", async (e) => {
 
     if (editingProduct) {
       const updated = await updateProduct(editingProduct.id, payload);
+      databaseWriteSucceeded = true;
       const idx = allProducts.findIndex((p) => String(p.id) === String(editingProduct.id));
       if (idx !== -1) allProducts[idx] = updated;
+
+      const retainedUrls = new Set(payload.image_urls);
+      const obsoleteUrls = previousImageUrls.filter((url) => !retainedUrls.has(url));
+      if (obsoleteUrls.length > 0) {
+        try {
+          const cleanup = await cleanupProductImages(obsoleteUrls, "product images replaced or removed");
+          if (cleanup.queued > 0 || cleanup.skipped > 0) {
+            showAdminNotice(
+              `Product saved. ${cleanup.queued} old image(s) queued for cleanup; ${cleanup.skipped} image URL(s) could not be mapped to this Storage bucket.`,
+              "warning"
+            );
+          }
+        } catch (cleanupErr) {
+          showAdminNotice(
+            `Product saved, but old image cleanup could not be queued: ${cleanupErr.message}`,
+            "error"
+          );
+        }
+      }
     } else {
       const created = await createProduct(payload);
+      databaseWriteSucceeded = true;
       allProducts.unshift(created);
     }
 
@@ -388,6 +451,13 @@ productForm.addEventListener("submit", async (e) => {
     renderCategoriesTable();
     closeProductModal();
   } catch (err) {
+    if (!databaseWriteSucceeded && uploadedUrls.length > 0) {
+      try {
+        await cleanupProductImages(uploadedUrls, "product save rollback");
+      } catch (cleanupErr) {
+        err.message += ` Uploaded image cleanup also failed: ${cleanupErr.message}`;
+      }
+    }
     showFormError(err.message || "Could not save product.");
   } finally {
     saveProductBtn.disabled = false;
@@ -413,14 +483,28 @@ confirmDeleteBtn.addEventListener("click", async () => {
   confirmDeleteBtn.textContent = "Deleting...";
 
   try {
-    await deleteProduct(deletingProduct);
+    const result = await deleteProduct(deletingProduct);
     allProducts = allProducts.filter((p) => String(p.id) !== String(deletingProduct.id));
     updateStats();
     renderTable();
     renderCategoriesTable();
     closeDeleteModal();
+
+    if (result.cleanupPending) {
+      const queuedCount = result.cleanup?.queued || 0;
+      const skippedCount = result.cleanup?.skipped || 0;
+      const detail = result.cleanupError
+        ? ` The cleanup queue could not be saved: ${result.cleanupError}`
+        : ` ${queuedCount} image(s) queued for automatic retry.`;
+      const skipped = skippedCount > 0
+        ? ` ${skippedCount} image URL(s) did not match this project's public Storage URL format and need investigation.`
+        : "";
+      showAdminNotice(`Product deleted, but some Storage images may remain.${detail}${skipped}`, "warning");
+    } else {
+      showAdminNotice("Product and its Storage images were deleted.", "success");
+    }
   } catch (err) {
-    console.error("Failed to delete product:", err);
+    showAdminNotice(`Product was not deleted: ${err.message || "Unknown error"}`, "error");
   } finally {
     confirmDeleteBtn.disabled = false;
     confirmDeleteBtn.textContent = "Delete";

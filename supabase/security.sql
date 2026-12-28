@@ -43,14 +43,19 @@ create policy "admin update categories" on public.categories for update to authe
 create policy "admin delete categories" on public.categories for delete to authenticated
   using (auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid);
 
--- Image storage (bucket: product-images). Review any old storage policies for this
--- bucket in Storage > Policies and delete them so only these remain.
-create policy "public read product images" on storage.objects for select to public
-  using (bucket_id = 'product-images');
+-- Image storage (bucket: product-images).
+-- Public buckets serve object URLs without granting clients permission to list
+-- storage.objects. Do NOT create a public SELECT policy for this bucket.
+drop policy if exists "public read product images" on storage.objects;
+drop policy if exists "admin upload product images" on storage.objects;
+drop policy if exists "admin update product images" on storage.objects;
+drop policy if exists "admin delete product images" on storage.objects;
+
 create policy "admin upload product images" on storage.objects for insert to authenticated
   with check (bucket_id = 'product-images' and auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid);
 create policy "admin update product images" on storage.objects for update to authenticated
-  using (bucket_id = 'product-images' and auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid);
+  using (bucket_id = 'product-images' and auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid)
+  with check (bucket_id = 'product-images' and auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid);
 create policy "admin delete product images" on storage.objects for delete to authenticated
   using (bucket_id = 'product-images' and auth.uid() = '6e860359-00f4-43c0-bcee-ce554eb1cb09'::uuid);
 

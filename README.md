@@ -14,3 +14,21 @@ A mobile-first cosmetics product catalog with WhatsApp ordering and an owner adm
 1. Open `js/config.js` and update the `SHOP_CONFIG` values confirmed by the shop owner (`shopName`, `openingHours`, `whatsappNumber`, `whatsappDisplay`, `facebookUrl`, `trustClaims`).
 2. When you are ready to connect Supabase, add your `SUPABASE_URL` and public `SUPABASE_ANON_KEY` in `js/config.js`.
 # foyez-shop-website
+
+
+## Stage 1.3.2: Storage cleanup queue
+
+Before deploying the Stage 1.3.2 frontend, apply
+`supabase/migrations/20261227_storage_cleanup_queue_and_public_list_policy.sql`
+once in the Supabase SQL Editor. It creates an admin-only retry queue for failed
+image deletions and removes the broad public Storage object-list policy. It does
+not delete existing images or product data.
+
+The `product-images` bucket must remain public so customer-facing public image
+URLs continue to work. Do not restore a public `SELECT` policy on
+`storage.objects`; public URL retrieval does not require permission to list the
+bucket.
+
+The frontend retries queued image cleanup when an authenticated admin opens the
+dashboard. If the migration has not been applied, the dashboard displays a
+warning and automatic cleanup retry is unavailable.
