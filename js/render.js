@@ -73,7 +73,7 @@ export function sortProducts(products, sortBy = "newest") {
  */
 export function createProductCard(product) {
   const card = document.createElement("article");
-  card.className = "product-card";
+  card.className = `product-card${product.in_stock ? "" : " is-out-of-stock"}`;
   card.dataset.id = product.id;
 
   const hasSale = Boolean(product.sale_price && Number(product.sale_price) < Number(product.price));
@@ -88,6 +88,7 @@ export function createProductCard(product) {
     <div class="product-card-img-wrap">
       <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(product.name)}" loading="lazy" />
       ${hasSale ? `<span class="badge badge-sale product-card-badge">-${discount}%</span>` : ""}
+      ${!product.in_stock ? `<span class="badge badge-out product-card-badge-right">Out of stock</span>` : ""}
     </div>
     <div class="product-card-body">
       ${product.brand ? `<p class="product-card-brand">${escapeHtml(product.brand)}</p>` : ""}

@@ -178,4 +178,25 @@ async function initShop() {
   }
 }
 
+let isRefreshingProducts = false;
+
+async function refreshProductsFromServer() {
+  if (isRefreshingProducts) return;
+  isRefreshingProducts = true;
+  try {
+    allProducts = await fetchProducts();
+    applyFiltersAndRender(false);
+  } catch (err) {
+    console.warn("Could not refresh products:", err);
+  } finally {
+    isRefreshingProducts = false;
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && allProducts.length > 0) {
+    refreshProductsFromServer();
+  }
+});
+
 initShop();
