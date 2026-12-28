@@ -168,6 +168,51 @@
   padding: 16px;
 }
 
+.stat-card-btn {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card-btn:hover {
+  border-color: var(--rose);
+  background-color: var(--blush-soft);
+}
+
+.stat-card-btn:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 2px;
+}
+
+.stat-card-btn.active {
+  border-color: var(--rose);
+  background-color: var(--blush-soft);
+  box-shadow: 0 0 0 1px var(--rose);
+}
+
+.stock-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.stock-status-text {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.stock-status-text.is-in {
+  color: var(--ok);
+}
+
+.stock-status-text.is-out {
+  color: var(--danger);
+}
+
 .stat-label {
   font-size: 13px;
   color: var(--gray);

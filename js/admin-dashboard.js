@@ -82,6 +82,7 @@ const logoutBtn = document.getElementById("logout-btn");
 const searchInput = document.getElementById("admin-search");
 const categoryFilter = document.getElementById("admin-category-filter");
 const stockFilter = document.getElementById("admin-stock-filter");
+const stockStatButtons = document.querySelectorAll("[data-stock-quick]");
 const tbody = document.getElementById("products-tbody");
 const paginationInfo = document.getElementById("pagination-info");
 const prevPageBtn = document.getElementById("prev-page-btn");
@@ -190,7 +191,17 @@ function getFilteredProducts() {
   return baseFiltered;
 }
 
+function syncStockStatButtons() {
+  const mode = stockFilter.value;
+  stockStatButtons.forEach((btn) => {
+    const isActive = btn.dataset.stockQuick === mode;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
 function renderTable() {
+  syncStockStatButtons();
   const filtered = getFilteredProducts();
   const totalPages = Math.max(1, Math.ceil(filtered.length / ROWS_PER_PAGE));
   if (currentPage > totalPages) currentPage = totalPages;
@@ -220,10 +231,13 @@ function renderTable() {
       <td>${escapeHtml(product.category)}</td>
       <td>${formatPrice(displayPrice)}</td>
       <td>
-        <label class="toggle-switch" aria-label="Toggle in stock">
-          <input type="checkbox" class="stock-toggle" ${product.in_stock ? "checked" : ""} />
-          <span class="toggle-slider"></span>
-        </label>
+        <div class="stock-cell">
+          <label class="toggle-switch" aria-label="Toggle stock status for ${escapeHtml(product.name)}">
+            <input type="checkbox" class="stock-toggle" ${product.in_stock ? "checked" : ""} />
+            <span class="toggle-slider"></span>
+          </label>
+          <span class="stock-status-text ${product.in_stock ? "is-in" : "is-out"}">${product.in_stock ? "In stock" : "Out of stock"}</span>
+        </div>
       </td>
       <td>
         <label class="toggle-switch" aria-label="Toggle featured">
@@ -240,14 +254,22 @@ function renderTable() {
     `;
 
     // Instant toggle updates with a single update call
-    tr.querySelector(".stock-toggle").addEventListener("change", async (e) => {
+    const stockToggle = tr.querySelector(".stock-toggle");
+    stockToggle.addEventListener("change", async (e) => {
       const nextVal = e.target.checked;
+      stockToggle.disabled = true;
       try {
         const updated = await updateProduct(product.id, { in_stock: nextVal });
         product.in_stock = updated.in_stock;
         updateStats();
+        renderTable();
+        showAdminNotice(
+          `"${product.name}" marked as ${updated.in_stock ? "In stock" : "Out of stock"}.`,
+          "success"
+        );
       } catch (err) {
         e.target.checked = !nextVal;
+        stockToggle.disabled = false;
         showAdminNotice(`Could not update stock status: ${err.message || "Unknown error"}`, "error");
       }
     });
@@ -534,6 +556,14 @@ categoryFilter.addEventListener("change", () => {
 stockFilter.addEventListener("change", () => {
   currentPage = 1;
   renderTable();
+});
+
+stockStatButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    stockFilter.value = btn.dataset.stockQuick || "all";
+    currentPage = 1;
+    renderTable();
+  });
 });
 
 prevPageBtn.addEventListener("click", () => {

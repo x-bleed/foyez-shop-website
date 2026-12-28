@@ -71,18 +71,18 @@
 
       <!-- 4. Quick stats -->
       <div class="stats-grid">
-        <div class="stat-card">
+        <button type="button" class="stat-card stat-card-btn active" data-stock-quick="all" aria-pressed="true">
           <div class="stat-label">Total</div>
           <div id="stat-total" class="stat-value">0</div>
-        </div>
-        <div class="stat-card">
+        </button>
+        <button type="button" class="stat-card stat-card-btn" data-stock-quick="in" aria-pressed="false">
           <div class="stat-label">In stock</div>
           <div id="stat-in-stock" class="stat-value">0</div>
-        </div>
-        <div class="stat-card">
+        </button>
+        <button type="button" class="stat-card stat-card-btn" data-stock-quick="out" aria-pressed="false">
           <div class="stat-label">Out of stock</div>
           <div id="stat-out-stock" class="stat-value">0</div>
-        </div>
+        </button>
         <div class="stat-card">
           <div class="stat-label">On sale</div>
           <div id="stat-on-sale" class="stat-value">0</div>
